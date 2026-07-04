@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>pMSE · app bedside (2 pestañas · prototipo)</title>
+<style>
+  :root{--bg:#0f1115;--panel:#171a21;--panel2:#1d212b;--ink:#e8eaf0;--muted:#9aa3b2;
+    --line:#2a2f3a;--accent:#6ea8fe;--accent2:#7ee0c0;--c4:#f87171;--c3:#fb923c;--c2:#fbbf24;--c1:#a3e635;--c0:#4ade80;
+    --chip:#222838;--shadow:0 1px 0 rgba(255,255,255,.03),0 8px 24px rgba(0,0,0,.35);--maxw:860px;}
+  @media (prefers-color-scheme:light){:root{--bg:#f6f7fb;--panel:#fff;--panel2:#f0f2f8;--ink:#1a1d26;--muted:#5a6473;
+    --line:#e2e6ee;--chip:#eef1f8;--shadow:0 1px 2px rgba(20,30,60,.06),0 8px 24px rgba(20,30,60,.08);}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 18px}
+  header.top{padding:20px 0 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:20}
+  .eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:11px;color:var(--accent2);font-weight:700}
+  h1{margin:5px 0 12px;font-size:21px}
+  .tabs{display:flex;gap:6px}
+  .tabs button{font:inherit;font-size:14px;font-weight:700;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;padding:10px 4px;margin-right:16px;cursor:pointer}
+  .tabs button.on{color:var(--ink);border-bottom-color:var(--accent2)}
+  .tabs button .cn{font-size:11px;color:var(--muted);font-weight:600;margin-left:6px}
+  main{padding:16px 0 60px}.pane{display:none}.pane.on{display:block}
+  .net{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .nh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .bn{flex:0 0 26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:800;background:var(--chip);color:var(--accent2);border:1px solid var(--line)}
+  .nh h2{margin:0;font-size:14.5px}.nh .onto{color:var(--muted);font-size:11px;margin-left:auto;text-align:right}
+  .axis{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;padding:3px 0}
+  .an{font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .an .tag{font-size:8.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:1px 6px;border-radius:4px}
+  .tag.new{color:#0a0d12;background:var(--accent2)}.tag.kind{color:var(--accent);background:rgba(110,168,254,.14)}
+  .track{display:grid;grid-template-columns:minmax(64px,auto) 1fr minmax(64px,auto);gap:8px;align-items:center}
+  .pl{font-size:10.5px;color:var(--muted);line-height:1.25}.pl b{font-weight:800;font-size:11px}
+  .pl.neg{text-align:right}.pl.neg b{color:var(--c4);margin-right:4px}
+  .pl.pos{text-align:left}.pl.pos b{color:var(--c4);margin-left:4px}
+  .pl.z{text-align:right}.pl.z b{color:var(--c0);margin-right:4px}
+  .bar{position:relative;height:7px;border-radius:5px}
+  .bar.bip{background:linear-gradient(90deg,var(--c4),var(--c2) 25%,var(--c0) 50%,var(--c2) 75%,var(--c4))}
+  .bar.mono{background:linear-gradient(90deg,var(--c0),var(--c1) 25%,var(--c2) 50%,var(--c3) 75%,var(--c4))}
+  .bar .zero{position:absolute;left:50%;top:-3px;width:2px;height:13px;background:var(--ink);transform:translateX(-1px);border-radius:1px;opacity:.55}
+  .exam-mod{font-size:11.5px;color:var(--muted);padding:4px 0;border-top:1px dashed var(--line);margin-top:4px}
+  .exam-mod b{color:var(--ink)}.exam-mod .go{color:var(--accent);font-weight:600}
+  .tri{display:flex;gap:12px;flex-wrap:wrap}.tri .ts{display:flex;align-items:center;gap:6px;font-size:11px}
+  .tri .mini{width:52px;height:6px;border-radius:4px;background:linear-gradient(90deg,var(--c0),var(--c3),var(--c4))}
+  .sub-nss{margin:6px 0 2px;padding:6px 10px;border:1px dashed var(--line);border-radius:8px;background:var(--panel2)}
+  .sub-nss .sh{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:2px}
+  .par{font-size:10.5px;color:var(--muted);margin-top:5px}.par b{color:var(--ink)}
+  .storebar{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-bottom:14px}
+  .storebar h4{margin:0 0 7px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent2)}
+  .srow{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px}
+  .srow:first-of-type{border-top:0}.srow .to{color:var(--muted);font-size:11px;margin-left:auto}
+  .grp{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:16px 0 7px;display:flex;gap:8px;align-items:center}
+  .grp .rd{color:var(--accent2);font-weight:600;text-transform:none;letter-spacing:0}
+  details.test{background:var(--panel);border:1px solid var(--line);border-radius:11px;margin-bottom:9px;box-shadow:var(--shadow)}
+  details.test>summary{cursor:pointer;list-style:none;padding:11px 14px;display:flex;align-items:center;gap:10px}
+  details.test>summary::-webkit-details-marker{display:none}
+  details.test>summary::before{content:'\25B8';color:var(--muted);font-size:11px}
+  details.test[open]>summary::before{content:'\25BE'}
+  summary .tname{font-size:14px;font-weight:700}
+  summary .tier{font-size:9px;font-weight:800;letter-spacing:.05em;padding:1px 6px;border-radius:4px}
+  .tierA{color:#0a0d12;background:var(--c0)}.tierOA{color:#0a0d12;background:var(--accent2)}
+  summary .sc{margin-left:auto;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;color:#0a0d12}
+  .sc0{background:var(--c0)}.scm1{background:var(--c2)}.scm2{background:var(--c4)}.scnull{background:var(--chip);color:var(--muted)}
+  .tbody{padding:2px 14px 14px}
+  .instr{font-size:12.5px;color:var(--muted);margin:4px 0 12px;line-height:1.5}
+  .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  button.act{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 13px;cursor:pointer}
+  button.act:hover{background:var(--chip)}
+  button.act.primary{background:var(--accent);color:#0a0d12;border-color:transparent}
+  button.act.ok{background:rgba(74,222,128,.15);border-color:var(--c0);color:var(--c0)}
+  button.act.no{background:rgba(248,113,113,.13);border-color:var(--c4);color:var(--c4)}
+  button.act.rst{margin-left:auto;font-size:12px;color:var(--muted)}
+  button.pick{flex:1;min-width:120px;text-align:left;line-height:1.3}
+  button.pick.on{outline:2px solid var(--accent2);outline-offset:1px}
+  button.pick .v{font-weight:800;font-size:14px;margin-right:6px}.v0{color:var(--c0)}.vm1{color:var(--c2)}.vm2{color:var(--c4)}
+  .timer{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:24px;font-weight:800;min-width:66px}
+  .timer.run{color:var(--accent2)}.timer.done{color:var(--c4)}
+  textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--ink);font:inherit;font-size:13px;padding:9px 11px;min-height:66px;resize:vertical}
+  .count{font-size:12.5px;color:var(--muted)}.count b{color:var(--ink);font-size:15px}
+  .seqbox{font-family:ui-monospace,Menlo,monospace;font-size:24px;font-weight:800;letter-spacing:.12em;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;margin:8px 0}
+  .meta{font-size:12px;color:var(--muted)}
+  .vig{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:8px 0}
+  .vig .txt{font-size:13.5px;line-height:1.5}.vig .q{font-size:12.5px;color:var(--accent);font-weight:600;margin-top:6px}.vig .exp{font-size:11.5px;color:var(--muted);margin-top:4px;font-style:italic}
+  .words{font-size:16px;font-weight:700;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 13px;text-align:center;margin:6px 0}
+  .stim{display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px;margin:8px 0}
+  .stim svg{width:130px;height:130px}
+  .stim .lbl{font-size:12px;color:var(--muted)}.stim .lbl b{color:var(--accent2)}
+  .ckey{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px;margin:8px 0}
+  .ckey .kc{text-align:center}.ckey .kc svg{width:26px;height:26px}.ckey .kc .d{font-size:12px;font-weight:800;color:var(--accent2)}
+  .cgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:8px 0}
+  .cgrid .gc{text-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:4px 2px}
+  .cgrid .gc svg{width:22px;height:22px;display:block;margin:0 auto 3px}
+  .cgrid .gc input{width:100%;height:24px;text-align:center;font:inherit;font-size:13px;font-weight:700;background:var(--panel);border:1px solid var(--line);border-radius:5px;color:var(--ink)}
+  .cgrid .gc input.ok{border-color:var(--c0)}.cgrid .gc input.bad{border-color:var(--c4)}
+  svg.tmt{width:100%;height:auto;background:var(--panel2);border:1px solid var(--line);border-radius:10px;touch-action:manipulation}
+  .tmt circle{cursor:pointer}
+  .stroke{stroke:var(--ink);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .lic{font-size:10.5px;color:var(--muted);background:rgba(126,224,192,.09);border:1px solid rgba(126,224,192,.3);border-radius:8px;padding:7px 10px;margin-top:10px}
+  .lic b{color:var(--accent2)}
+  footer{border-top:1px solid var(--line);padding:14px 0 44px;color:var(--muted);font-size:11px}
+  @media(max-width:560px){.axis{grid-template-columns:1fr;gap:3px}.cgrid{grid-template-columns:repeat(6,1fr)}.ckey{grid-template-columns:repeat(9,1fr)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="eyebrow">pMSE · app bedside · borrador v0</div>
+  <h1>Examen mental por redes</h1>
+  <div class="tabs">
+    <button data-tab="examen" class="on">Examen <span class="cn">calificar · 12 redes</span></button>
+    <button data-tab="pruebas">Pruebas <span class="cn">baterías bedside</span></button>
+  </div>
+</div></header>
+<div class="wrap"><main>
+  <section class="pane on" id="pane-examen"></section>
+  <section class="pane" id="pane-pruebas">
+    <div class="storebar"><h4>Resultados capturados</h4><div id="store"></div></div>
+    <div id="batts"></div>
+  </section>
+</main></div>
+<footer><div class="wrap">pMSE v0 · prototipo · Examen (calificación −4↔+4) + Pruebas (baterías con estímulos originales open). No validado para uso clínico.</div></footer>
+
+<script>
+const NETS=[
+{n:1,name:'LC-NE · arousal global',onto:'ARAS / LC–NE',items:[{t:'down',n:'Conciencia',z:'vigilia lúcida',lo:'coma'},{t:'bip',n:'Alerta',lo:'hipoarousal',hi:'hiperarousal'}]},
+{n:2,name:'Vegetativa · homeostasis',onto:'hipotálamo–tronco',items:[{t:'bip',n:'Sueño',lo:'hipersomnia',hi:'insomnio'},{t:'bip',n:'Ritmo circadiano',lo:'fase adelantada',hi:'fase retrasada'},{t:'bip',n:'Apetito',lo:'restricción',hi:'hiperfagia'},{t:'bip',n:'Libido',lo:'alibido',hi:'hipersexualidad'}]},
+{n:3,name:'Social subcortical',onto:'circuitos sociales subcorticales',items:[{t:'bip',n:'Búsqueda social',lo:'aislamiento',hi:'búsqueda maníaca',tag:'nuevo'},{t:'bip',n:'Expresividad emocional',lo:'aplanamiento',hi:'hiperexpresividad'},{t:'bip',n:'Afiliación',lo:'hostilidad',hi:'fusión idealizadora'},{t:'bip',n:'Dominancia',lo:'sumisión',hi:'dominancia hostil'}]},
+{n:4,name:'Frontolímbica · val. negativa',onto:'amígdala–vmPFC–BNST',items:[{t:'bip',n:'Ánimo',lo:'depresión',hi:'manía/disforia'},{t:'bip',n:'Amenaza',lo:'temeridad',hi:'pánico/worry'}]},
+{n:5,name:'Recompensa · val. positiva',onto:'VTA→NAc',items:[{t:'bip',n:'Anticipación (wanting)',lo:'avolición',hi:'craving'},{t:'bip',n:'Tono hedónico (liking)',lo:'anhedonia',hi:'hiperhedonia'},{t:'bip',n:'Frustración',lo:'indiferencia',hi:'irritabilidad tónica'}]},
+{n:6,name:'Motora',onto:'nigroestriatal + cerebelo',items:[{t:'bip',n:'Velocidad psicomotriz',lo:'retardo',hi:'agitación'},{t:'tri',n:'Parakinesia',subs:['Iterativa','Odd/bizarra','Volic-autom.']},{t:'up',n:'Tics',z:'ausente',hi:'marcados'},{t:'up',n:'EPS agudos',z:'ausente',hi:'marcados'},{t:'up',n:'Discinesia tardía',z:'ausente',hi:'marcada'},{t:'up',n:'Acatisia',z:'ausente',hi:'marcada'}]},
+{n:7,name:'Sensorial',onto:'canales por modalidad',items:[{t:'bip',n:'Integr. somatosensorial',lo:'hipoestesia',hi:'aluc. somática',tag:'nuevo'},{t:'bip',n:'Canal auditivo',lo:'desrealiz. aud.',hi:'aluc. auditiva',tag:'nuevo'},{t:'bip',n:'Canal visual',lo:'desrealiz. vis.',hi:'aluc. visual',tag:'nuevo'}],nss:[{t:'up',n:'Discriminación (NES)',z:'ausente',hi:'déficit extenso'},{t:'up',n:'Coordinación motora',z:'ausente',hi:'ataxia'},{t:'up',n:'Secuenciación motora',z:'ausente',hi:'perseveración'}]},
+{n:8,name:'CSTC + saliencia',onto:'cortico-estriado-tálamo-cortical',items:[{t:'up',n:'Contenido del pensamiento',z:'normal',hi:'delusión'},{t:'bip',n:'Saliencia',lo:'saliencia aberrante',hi:'sobre-fijación'}]},
+{n:9,name:'Ejecutiva',onto:'frontoparietal',items:[{t:'bip',n:'Metacontrol cognitivo',lo:'déficit',hi:'rigidez de set'},{t:'bip',n:'Monitoreo del error',lo:'hipomonitoreo',hi:'checking/NJR'},{t:'bip',n:'Control inhibitorio',lo:'desinhibición',hi:'freezing'}],mod:'Batería neurocognitiva'},
+{n:10,name:'Lenguaje',onto:'perisilviano izq. + prefrontal',items:[{t:'bip',n:'Velocidad pensamiento/lenguaje',lo:'bloqueo/alogia',hi:'fuga de ideas',tag:'objetivo'},{t:'bip',n:'Forma / organización',lo:'incoherencia',hi:'monotema persev.'}],mod:'Batería de lenguaje'},
+{n:11,name:'DMN + mentalización',onto:'red de modo por defecto',items:[{t:'bip',n:'Experiencia del pensamiento',lo:'bloqueo vivido',hi:'presión sentida',tag:'subjetivo'},{t:'bip',n:'Memoria autobiográfica',lo:'flashback',hi:'confabulación'},{t:'bip',n:'Experiencia del yo',lo:'pasividad/inserción',hi:'omnipotencia'},{t:'bip',n:'Mentalización',lo:'hipomentalización',hi:'hipermentaliz. paranoide'},{t:'bip',n:'Autoevaluación',lo:'culpa delirante',hi:'grandiosidad delirante'},{t:'bip',n:'Simulación a futuro',lo:'colapso ▲ suicidio',hi:'catastrófica/grandiosa'}],mod:'Cognición social'},
+{n:12,name:'Integración / ápex',onto:'control de dominio-general',items:[{t:'bip',n:'Reg. metacognitiva (insight)',lo:'anosognosia',hi:'hiperreflexividad'},{t:'bip',n:'Organización conductual',lo:'desorganización',hi:'sobre-rigidez'},{t:'bip',n:'Regulación emocional',lo:'desregulación',hi:'sobre-control/bloqueo'},{t:'bip',n:'Approach–evitación',lo:'evitación',hi:'approach temerario'},{t:'risk',n:'Riesgo a sí / a otros'}],parallel:'Funcionalidad → <b>PSP</b> 0–100'}
+];
+function bar(k){return `<span class="bar ${k}">${k==='bip'?'<span class="zero"></span>':''}</span>`}
+function examAxis(it){
+  if(it.t==='tri')return `<div class="axis"><div class="an">${it.n} <span class="tag kind">0→−4 ×3</span></div><div class="tri">${it.subs.map(s=>`<span class="ts">${s}<span class="mini"></span></span>`).join('')}</div></div>`;
+  if(it.t==='risk')return `<div class="exam-mod">▲ <b>${it.n}</b> · módulo (3ST · BVC · Negligencia) — <span class="go">gated, siempre visible</span></div>`;
+  const tag=it.tag?`<span class="tag ${it.tag==='nuevo'?'new':'kind'}">${it.tag}</span>`:'';
+  let track;
+  if(it.t==='bip')track=`<span class="pl neg"><b>−4</b>${it.lo}</span>${bar('bip')}<span class="pl pos">${it.hi}<b>+4</b></span>`;
+  else if(it.t==='down')track=`<span class="pl z"><b>0</b>${it.z}</span>${bar('mono')}<span class="pl pos">${it.lo}<b>−4</b></span>`;
+  else track=`<span class="pl z"><b>0</b>${it.z}</span>${bar('mono')}<span class="pl pos">${it.hi}<b>4</b></span>`;
+  return `<div class="axis"><div class="an">${it.n} ${tag}</div><div class="track">${track}</div></div>`;
+}
+const exam=document.getElementById('pane-examen');
+NETS.forEach(net=>{let h=`<section class="net"><div class="nh"><span class="bn">${net.n}</span><h2>${net.name}</h2><span class="onto">${net.onto}</span></div>`;
+  h+=net.items.map(examAxis).join('');
+  if(net.nss)h+=`<div class="sub-nss"><div class="sh">Signos neurológicos blandos</div>${net.nss.map(examAxis).join('')}</div>`;
+  if(net.mod)h+=`<div class="exam-mod">▸ <b>${net.mod}</b> — <span class="go">aplicar en pestaña Pruebas</span></div>`;
+  if(net.parallel)h+=`<div class="par"><b>Eje paralelo:</b> ${net.parallel}</div>`;
+  exam.insertAdjacentHTML('beforeend',h+'</section>');});
+
+const STORE={},RESET={};
+const RED={coding:'R9 Ejecutiva',recall:'R9 Ejecutiva',digits:'R9 Ejecutiva',tmt:'R9 Ejecutiva',fluency:'R10 Lenguaje',naming:'R10 Lenguaje',hinting:'R11 DMN',emo:'R11 DMN'};
+const NAME={coding:'Coding (clave dígito-símbolo)',recall:'Recall diferido',digits:'Dígitos al revés',tmt:'Trail Making A/B',fluency:'Fluencia semántica',naming:'Denominación (figuras)',hinting:'Hinting Task',emo:'Reconocimiento emocional'};
+function scls(s){return s===0?'sc0':s===-1?'scm1':'scm2'}
+function stxt(s){return s>0?'+'+s:''+s}
+function setScore(id,s,detail){STORE[id]={score:s,detail};const b=document.getElementById(id+'-sc');b.className='sc '+scls(s);b.textContent=stxt(s);renderStore();}
+function clearScore(id){delete STORE[id];const b=document.getElementById(id+'-sc');b.className='sc scnull';b.textContent='—';renderStore();}
+function renderStore(){const el=document.getElementById('store'),k=Object.keys(STORE);
+  if(!k.length){el.innerHTML='<p class="meta" style="margin:0">Aún sin resultados — abre una prueba y aplícala.</p>';return}
+  el.innerHTML=k.map(id=>`<div class="srow"><span style="font-weight:600">${NAME[id]}</span><span class="sc ${scls(STORE[id].score)}">${stxt(STORE[id].score)}</span><span class="meta">${STORE[id].detail||''}</span><span class="to">→ ${RED[id]}</span></div>`).join('');}
+
+function sym(d){const P={1:'M13,4 L13,22',2:'M13,6 a7,7 0 1,0 .1,0',3:'M13,5 L13,21 M5,13 L21,13',4:'M9,5 L9,21 L20,21',5:'M13,5 L21,21 L5,21 Z',6:'M4,15 Q8,6 13,13 T22,11',7:'M5,7 L21,7 M13,7 L13,22',8:'M6,6 L20,6 L20,20 L6,20 Z',9:'M6,6 L20,20 M20,6 L6,20'};
+  return `<svg viewBox="0 0 26 26"><path class="stroke" d="${P[d]}"/></svg>`;}
+function faceSVG(e){
+  const brows={flat:['M22,30 L34,30','M50,30 L62,30'],sad:['M22,32 L34,28','M50,28 L62,32'],angry:['M22,28 L34,33','M50,33 L62,28'],up:['M22,27 L34,24','M50,24 L62,27'],oneDown:['M22,27 L34,32','M50,29 L62,29'],oneUp:['M22,30 L34,30','M50,25 L62,29']};
+  const eyeR={open:4,wide:6,narrow:2.4};
+  const mouth={smile:'M28,58 Q42,72 56,58',frown:'M28,64 Q42,52 56,64',tight:'M30,62 L54,62',straight:'M30,61 L54,61',sneer:'M28,62 Q40,60 50,64',smirk:'M30,62 Q42,66 54,54',openO:'M42,54 a6,8 0 1,0 .1,0',bigO:'M42,52 a9,11 0 1,0 .1,0'};
+  const b=brows[e.brow],r=eyeR[e.eye];
+  return `<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--muted)" stroke-width="2.4"/>
+    <path class="stroke" d="${b[0]}"/><path class="stroke" d="${b[1]}"/>
+    <circle cx="30" cy="40" r="${r}" fill="var(--ink)"/><circle cx="54" cy="40" r="${r}" fill="var(--ink)"/>
+    <path class="stroke" d="${mouth[e.mouth]}"/></svg>`;}
+const EMO=[{k:'Alegría',brow:'flat',eye:'open',mouth:'smile'},{k:'Tristeza',brow:'sad',eye:'open',mouth:'frown'},{k:'Ira',brow:'angry',eye:'narrow',mouth:'tight'},{k:'Miedo',brow:'up',eye:'wide',mouth:'openO'},{k:'Asco',brow:'oneDown',eye:'narrow',mouth:'sneer'},{k:'Sorpresa',brow:'up',eye:'wide',mouth:'bigO'},{k:'Neutral',brow:'flat',eye:'open',mouth:'straight'},{k:'Desprecio',brow:'oneUp',eye:'open',mouth:'smirk'}];
+const OBJ=[
+ {k:'ancla',svg:'<path class="stroke" d="M32,10 a5,5 0 1,0 .1,0 M32,15 L32,54 M18,40 a14,14 0 0,0 28,0 M12,40 L18,40 M46,40 L52,40 M22,20 L42,20"/>'},
+ {k:'cactus',svg:'<path class="stroke" d="M32,58 L32,14 M32,34 C32,24 20,24 20,34 L20,42 M32,30 C32,22 46,22 46,30 L46,38 M24,58 L40,58"/>'},
+ {k:'llave',svg:'<path class="stroke" d="M22,22 a9,9 0 1,0 .1,0 M30,30 L52,52 M46,46 L52,40 M40,40 L46,34"/>'},
+ {k:'paraguas',svg:'<path class="stroke" d="M10,34 A22,22 0 0,1 54,34 Z M32,34 L32,54 a5,5 0 0,0 10,0"/>'},
+ {k:'taza',svg:'<path class="stroke" d="M16,24 L16,48 a8,8 0 0,0 8,8 L38,56 a8,8 0 0,0 8,-8 L46,24 Z M46,30 a8,8 0 0,1 8,16"/>'},
+ {k:'embudo',svg:'<path class="stroke" d="M12,18 L52,18 L36,40 L36,54 L28,54 L28,40 Z"/>'}];
+function objSVG(o){return `<svg viewBox="0 0 64 64">${o.svg}</svg>`;}
+
+const BATT=[
+ {group:'Batería neurocognitiva',red:'Red 9 · Ejecutiva',tests:[
+   {id:'coding',name:'Coding (clave dígito-símbolo)',tier:'OA',ui:'coding',instr:'Clave que empareja dígitos 1–9 con símbolos originales. El paciente escribe el dígito que corresponde a cada símbolo, lo más rápido posible en 90 s. Cuenta correctos y compara con norma por edad.'},
+   {id:'recall',name:'Recall diferido',tier:'A',ui:'recall',instr:'Repite 3 palabras al inicio; tras ~5 min con tarea distractora, recuerdo libre sin pistas; claves si falla.'},
+   {id:'digits',name:'Dígitos al revés',tier:'A',ui:'digits',instr:'Lee secuencias crecientes a 1/s; el paciente las repite en orden inverso. El span es la longitud máxima correcta.'},
+   {id:'tmt',name:'Trail Making A/B',tier:'OA',ui:'tmt',instr:'A: une los números 1→12 en orden. B: alterna número–letra (1-A-2-B…). Toca en secuencia; el cronómetro corre solo. El ratio B/A aísla la flexibilidad.'},
+ ]},
+ {group:'Batería de lenguaje',red:'Red 10 · Lenguaje',tests:[
+   {id:'fluency',name:'Fluencia semántica',tier:'A',ui:'fluency',instr:'«Dime todos los animales que puedas en 60 s.» Cuenta válidos, sin repeticiones ni intrusiones.'},
+   {id:'naming',name:'Denominación (figuras)',tier:'OA',ui:'naming',instr:'Muestra cada figura; el paciente la nombra por confrontación. Figuras originales de frecuencia decreciente.'},
+ ]},
+ {group:'Cognición social',red:'Red 11 · DMN',tests:[
+   {id:'hinting',name:'Hinting Task',tier:'A',ui:'hinting',instr:'5 viñetas donde un personaje insinúa algo indirecto; el paciente infiere la intención. 1 punto por inferencia correcta.'},
+   {id:'emo',name:'Reconocimiento emocional (8 rostros)',tier:'OA',ui:'emo',instr:'8 rostros esquemáticos originales; el paciente nombra la emoción de cada uno. Cuenta aciertos.'},
+ ]},
+];
+function rstBtn(id){return `<div class="row"><button class="act rst" id="${id}-rst">↺ Reiniciar prueba</button></div>`}
+const batts=document.getElementById('batts');
+BATT.forEach(g=>{batts.insertAdjacentHTML('beforeend',`<div class="grp">${g.group} <span class="rd">· ${g.red}</span></div>`);
+  g.tests.forEach(t=>{let b='<p class="instr">'+t.instr+'</p>';
+    if(t.ui==='fluency')b+=`<div class="row"><span class="timer" id="fluency-t">60</span><button class="act primary" id="fluency-start">Iniciar 60 s</button></div><textarea id="fluency-words" placeholder="perro&#10;gato&#10;caballo…"></textarea><p class="count" style="margin:8px 0 0">Válidas: <b id="fluency-n">0</b> · corte 0 ≥18 · −1 12–17 · −2 &lt;12</p>`;
+    else if(t.ui==='digits')b+=`<div class="seqbox" id="digits-seq">—</div><p class="meta" id="digits-meta">Pulsa iniciar.</p><div class="row"><button class="act primary" id="digits-start">Iniciar</button><button class="act ok" id="digits-ok" disabled>Correcto</button><button class="act no" id="digits-no" disabled>Falla</button></div>`;
+    else if(t.ui==='hinting')b+=`<div id="hinting-body"></div><div class="row"><button class="act ok" id="hinting-ok" disabled>Correcto (1)</button><button class="act no" id="hinting-no" disabled>Incorrecto (0)</button><span class="meta" id="hinting-prog"></span></div><div class="lic"><b>Estímulo:</b> viñetas ilustrativas originales (open).</div>`;
+    else if(t.ui==='recall')b+=`<div class="words" id="recall-w">manzana · mesa · moneda</div><div class="row"><button class="act primary" id="recall-reg">Registrar + iniciar demora</button><span class="timer" id="recall-sw">0.0</span></div><p class="meta">Recuerdo libre (~5 min):</p><div class="row"><button class="act pick" data-pick="recall" data-v="0"><span class="v v0">0</span>3/3 libre</button><button class="act pick" data-pick="recall" data-v="-1"><span class="v vm1">−1</span>2/3 (claves)</button><button class="act pick" data-pick="recall" data-v="-2"><span class="v vm2">−2</span>≤1/3</button></div>`;
+    else if(t.ui==='coding')b+=`<div class="ckey" id="coding-key"></div><div class="row"><span class="timer" id="coding-t">90</span><button class="act primary" id="coding-start">Iniciar 90 s</button><span class="count">Correctos: <b id="coding-n">0</b></span></div><div class="cgrid" id="coding-grid"></div><p class="meta">Al terminar, mapea a la norma por edad:</p><div class="row"><button class="act pick" data-pick="coding" data-v="0"><span class="v v0">0</span>≥ norma</button><button class="act pick" data-pick="coding" data-v="-1"><span class="v vm1">−1</span>1–2 DE</button><button class="act pick" data-pick="coding" data-v="-2"><span class="v vm2">−2</span>>2 DE</button></div><div class="lic"><b>Estímulo:</b> clave de 9 símbolos originales (open).</div>`;
+    else if(t.ui==='tmt')b+=`<div class="row"><button class="act primary" id="tmt-A">Forma A (números)</button><button class="act" id="tmt-B">Forma B (nº–letra)</button><span class="timer" id="tmt-t">0.0</span></div><svg class="tmt" id="tmt-svg" viewBox="0 0 300 200"></svg><p class="meta" id="tmt-meta">Elige forma y toca en orden.</p><div class="row"><span class="count">A: <b id="tmt-ta">—</b>s · B: <b id="tmt-tb">—</b>s</span></div><div class="row"><button class="act pick" data-pick="tmt" data-v="0"><span class="v v0">0</span>A<30 B<75</button><button class="act pick" data-pick="tmt" data-v="-1"><span class="v vm1">−1</span>B/A >3</button><button class="act pick" data-pick="tmt" data-v="-2"><span class="v vm2">−2</span>B>180</button></div><div class="lic"><b>Estímulo:</b> trail original generado (open).</div>`;
+    else if(t.ui==='naming')b+=`<div class="stim" id="naming-stim"></div><div class="row"><button class="act ok" id="naming-ok">Correcto</button><button class="act no" id="naming-no">Anomia / parafasia</button><span class="meta" id="naming-prog"></span></div><div class="lic"><b>Estímulo:</b> 6 figuras originales (open).</div>`;
+    else if(t.ui==='emo')b+=`<div class="stim" id="emo-stim"></div><div class="row"><button class="act ok" id="emo-ok">Acierto</button><button class="act no" id="emo-no">Error</button><span class="meta" id="emo-prog"></span></div><div class="lic"><b>Estímulo:</b> 8 rostros esquemáticos originales (open).</div>`;
+    b+=rstBtn(t.id);
+    batts.insertAdjacentHTML('beforeend',`<details class="test" data-id="${t.id}"><summary><span class="tname">${t.name}</span><span class="tier tier${t.tier}">${t.tier==='OA'?'Open':'Tier A'}</span><span class="sc scnull" id="${t.id}-sc">—</span></summary><div class="tbody">${b}</div></details>`);});});
+
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.pane').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById('pane-'+b.dataset.tab).classList.add('on');});
+document.addEventListener('click',e=>{const p=e.target.closest('.pick');if(!p)return;const id=p.dataset.pick,v=+p.dataset.v;p.parentElement.querySelectorAll('.pick').forEach(x=>x.classList.remove('on'));p.classList.add('on');setScore(id,v,'norma');});
+document.addEventListener('click',e=>{const r=e.target.closest('.rst');if(!r)return;const id=r.id.replace('-rst','');if(RESET[id])RESET[id]();clearScore(id);});
+
+(function(){const w=document.getElementById('fluency-words'),n=document.getElementById('fluency-n'),T=document.getElementById('fluency-t'),st=document.getElementById('fluency-start');
+ let left=60,iv=null;const cnt=()=>w.value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean).length;const upd=()=>n.textContent=cnt();w.addEventListener('input',upd);const sc=x=>x>=18?0:x>=12?-1:-2;
+ st.onclick=function(){if(iv)return;left=60;T.textContent=60;T.className='timer run';st.disabled=true;iv=setInterval(()=>{left--;T.textContent=left;if(left<=0){clearInterval(iv);iv=null;T.className='timer done';st.disabled=false;const c=cnt();setScore('fluency',sc(c),c+' animales');}},1000);};
+ RESET.fluency=()=>{clearInterval(iv);iv=null;left=60;T.textContent=60;T.className='timer';w.value='';upd();st.disabled=false;};})();
+
+(function(){const SEQ={2:['4-9','6-2'],3:['3-8-6','5-1-9'],4:['7-2-9-4','1-8-5-3'],5:['9-3-6-1-8','4-7-2-9-5'],6:['6-1-9-4-7-3','8-3-5-2-9-6'],7:['2-9-4-7-1-8-5','5-8-1-6-3-9-4'],8:['7-3-9-2-8-4-1-6','1-6-2-9-5-3-8-4']};
+ let L=2,tr=0,co=0,mx=0,go=false;const seq=document.getElementById('digits-seq'),meta=document.getElementById('digits-meta'),ok=document.getElementById('digits-ok'),no=document.getElementById('digits-no');
+ const show=()=>{seq.textContent=SEQ[L][tr];meta.textContent=`Longitud ${L} · intento ${tr+1}/2 · span máx: ${mx}`;};const sc=s=>s>=5?0:s===4?-1:-2;
+ const fin=()=>{go=false;ok.disabled=no.disabled=true;seq.textContent='span '+mx;meta.textContent='Span inverso: '+mx;setScore('digits',sc(mx),'span '+mx);};
+ const aft=()=>{tr++;if(tr>=2){if(co>=1){mx=L;L++;tr=0;co=0;if(L>8){fin();return;}show();}else fin();}else show();};
+ document.getElementById('digits-start').onclick=()=>{L=2;tr=0;co=0;mx=0;go=true;ok.disabled=no.disabled=false;show();};
+ ok.onclick=()=>{if(go){co++;aft();}};no.onclick=()=>{if(go)aft();};
+ RESET.digits=()=>{go=false;L=2;tr=0;co=0;mx=0;ok.disabled=no.disabled=true;seq.textContent='—';meta.textContent='Pulsa iniciar.';};})();
+
+(function(){const V=[
+  {t:'Marta ve a su hijo salir a la calle bajo un aguacero y le dice: «Qué gris está el cielo hoy, ¿no?»',q:'¿Qué quiere Marta que haga su hijo?',e:'Que lleve paraguas / se abrigue.'},
+  {t:'En una cena, Pablo mira su vaso vacío y le comenta al anfitrión: «Esta limonada estaba realmente buena.»',q:'¿Qué le está pidiendo Pablo?',e:'Que le sirva más.'},
+  {t:'Ana llega a casa, ve los platos sin lavar y le dice a su pareja: «Uy, cuánto dejé pendiente en la cocina.»',q:'¿Qué quiere Ana?',e:'Que la pareja lave / ayude.'},
+  {t:'Luis, en la oficina, le comenta a su colega: «No encuentro mis lentes y tengo que leer este informe ya.»',q:'¿Qué insinúa Luis?',e:'Que el colega le ayude a leer / buscar.'},
+  {t:'Rosa, con frío, le dice a su nieto junto a la ventana abierta: «Se siente una corriente fresca desde ahí, ¿verdad?»',q:'¿Qué quiere Rosa?',e:'Que cierre la ventana.'}];
+ let i=0,s=0,go=true;const body=document.getElementById('hinting-body'),prog=document.getElementById('hinting-prog'),ok=document.getElementById('hinting-ok'),no=document.getElementById('hinting-no');
+ const show=()=>{const v=V[i];body.innerHTML=`<div class="vig"><div class="txt">${v.t}</div><div class="q">${v.q}</div><div class="exp">Esperado: ${v.e}</div></div>`;prog.textContent=`Viñeta ${i+1}/5 · puntos: ${s}`;};const sc=r=>r===5?0:r>=3?-1:-2;
+ const aft=pt=>{s+=pt;i++;if(i>=5){go=false;ok.disabled=no.disabled=true;body.innerHTML=`<div class="vig"><div class="txt">Total: <b>${s}/5</b> correctas.</div></div>`;prog.textContent='Completo.';setScore('hinting',sc(s),s+'/5');}else show();};
+ ok.disabled=no.disabled=false;ok.onclick=()=>{if(go)aft(1);};no.onclick=()=>{if(go)aft(0);};show();
+ RESET.hinting=()=>{i=0;s=0;go=true;ok.disabled=no.disabled=false;show();};})();
+
+(function(){let t=0,iv=null;const d=document.getElementById('recall-sw'),reg=document.getElementById('recall-reg');
+ reg.onclick=()=>{if(iv)return;d.className='timer run';iv=setInterval(()=>{t+=0.1;d.textContent=t.toFixed(1);},100);reg.textContent='Demora en curso…';};
+ RESET.recall=()=>{clearInterval(iv);iv=null;t=0;d.textContent='0.0';d.className='timer';reg.textContent='Registrar + iniciar demora';document.querySelectorAll('[data-pick="recall"]').forEach(x=>x.classList.remove('on'));};})();
+
+(function(){const key=document.getElementById('coding-key');for(let d=1;d<=9;d++)key.insertAdjacentHTML('beforeend',`<div class="kc">${sym(d)}<div class="d">${d}</div></div>`);
+ const grid=document.getElementById('coding-grid'),nEl=document.getElementById('coding-n'),T=document.getElementById('coding-t'),st=document.getElementById('coding-start');
+ let seqArr=[],left=90,iv=null;
+ function build(){grid.innerHTML='';seqArr=[];for(let i=0;i<24;i++){const d=1+Math.floor(Math.random()*9);seqArr.push(d);grid.insertAdjacentHTML('beforeend',`<div class="gc">${sym(d)}<input inputmode="numeric" maxlength="1" data-i="${i}" disabled></div>`);}}
+ function correct(){let c=0;grid.querySelectorAll('input').forEach(inp=>{const i=+inp.dataset.i;if(inp.value&&+inp.value===seqArr[i]){c++;inp.className='ok';}else if(inp.value){inp.className='bad';}else inp.className='';});return c;}
+ grid.addEventListener('input',()=>nEl.textContent=correct());
+ build();
+ st.onclick=function(){if(iv)return;build();grid.querySelectorAll('input').forEach(x=>x.disabled=false);left=90;T.textContent=90;T.className='timer run';st.disabled=true;
+   iv=setInterval(()=>{left--;T.textContent=left;if(left<=0){clearInterval(iv);iv=null;T.className='timer done';st.disabled=false;grid.querySelectorAll('input').forEach(x=>x.disabled=true);nEl.textContent=correct();}},1000);};
+ RESET.coding=()=>{clearInterval(iv);iv=null;left=90;T.textContent=90;T.className='timer';st.disabled=false;build();nEl.textContent=0;document.querySelectorAll('[data-pick="coding"]').forEach(x=>x.classList.remove('on'));};})();
+
+(function(){const POS=[[40,30],[152,48],[262,26],[214,92],[112,120],[30,104],[190,150],[92,58],[268,138],[150,96],[52,168],[240,44]];
+ const LA=['1','2','3','4','5','6','7','8','9','10','11','12'],LB=['1','A','2','B','3','C','4','D','5','E','6','F'];
+ const svg=document.getElementById('tmt-svg'),meta=document.getElementById('tmt-meta'),T=document.getElementById('tmt-t'),ta=document.getElementById('tmt-ta'),tb=document.getElementById('tmt-tb');
+ let labels=LA,exp=0,path=[],t0=0,iv=null,form='A',err=0,flash=-1;
+ function draw(){let s='';for(let i=0;i<path.length-1;i++){const a=POS[path[i]],b=POS[path[i+1]];s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--accent2)" stroke-width="2"/>`;}
+   POS.forEach((p,i)=>{const done=path.includes(i),bad=i===flash;s+=`<circle cx="${p[0]}" cy="${p[1]}" r="15" fill="${done?'rgba(126,224,192,.25)':bad?'rgba(248,113,113,.28)':'var(--panel)'}" stroke="${bad?'var(--c4)':'var(--line)'}" stroke-width="1.6" data-i="${i}"/><text x="${p[0]}" y="${p[1]+4}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)" style="pointer-events:none">${labels[i]}</text>`;});
+   svg.innerHTML=s;}
+ function stop(){if(iv){clearInterval(iv);iv=null;}}
+ function begin(f){form=f;labels=f==='A'?LA:LB;exp=0;path=[];err=0;flash=-1;stop();t0=0;T.textContent='0.0';T.className='timer';meta.textContent=`Forma ${f}: conéctalos en orden (${f==='A'?'1→12':'1-A-2-B…'}). El paciente busca el siguiente.`;draw();}
+ svg.addEventListener('click',e=>{const c=e.target.closest('circle');if(!c)return;const i=+c.dataset.i;
+   if(i===exp){if(exp===0){t0=Date.now();iv=setInterval(()=>{T.textContent=((Date.now()-t0)/1000).toFixed(1);T.className='timer run';},100);}path.push(i);exp++;flash=-1;
+     if(exp>=POS.length){stop();const sec=((Date.now()-t0)/1000).toFixed(1);T.className='timer done';if(form==='A')ta.textContent=sec;else tb.textContent=sec;meta.textContent=`Forma ${form} completa: ${sec}s · ${err} errores`;}
+     else meta.textContent=`Forma ${form} · ${exp}/${POS.length} · ${err} errores`;draw();}
+   else{err++;flash=i;draw();meta.textContent=`Forma ${form} · error (${err})`;setTimeout(()=>{flash=-1;draw();},450);}});
+ document.getElementById('tmt-A').onclick=()=>begin('A');document.getElementById('tmt-B').onclick=()=>begin('B');
+ begin('A');
+ RESET.tmt=()=>{ta.textContent='—';tb.textContent='—';begin('A');document.querySelectorAll('[data-pick="tmt"]').forEach(x=>x.classList.remove('on'));};})();
+
+(function(){const stim=document.getElementById('naming-stim'),prog=document.getElementById('naming-prog');
+ let i=0,err=0,go=true;const show=()=>{const o=OBJ[i];stim.innerHTML=objSVG(o)+`<div class="lbl">respuesta: <b>${o.k}</b></div>`;prog.textContent=`Figura ${i+1}/${OBJ.length} · errores ${err}`;};
+ const sc=()=>err===0?0:err<=2?-1:-2;const aft=ok=>{if(!ok)err++;i++;if(i>=OBJ.length){go=false;stim.innerHTML=`<div class="lbl">Completo · ${OBJ.length-err}/${OBJ.length} correctas</div>`;prog.textContent='';setScore('naming',sc(),(OBJ.length-err)+'/'+OBJ.length);}else show();};
+ document.getElementById('naming-ok').onclick=()=>{if(go)aft(true);};document.getElementById('naming-no').onclick=()=>{if(go)aft(false);};show();
+ RESET.naming=()=>{i=0;err=0;go=true;show();};})();
+
+(function(){const stim=document.getElementById('emo-stim'),prog=document.getElementById('emo-prog');
+ let i=0,corr=0,go=true;const show=()=>{const e=EMO[i];stim.innerHTML=faceSVG(e)+`<div class="lbl">emoción: <b>${e.k}</b></div>`;prog.textContent=`Rostro ${i+1}/8 · aciertos ${corr}`;};
+ const sc=c=>c>=7?0:c>=5?-1:-2;const aft=ok=>{if(ok)corr++;i++;if(i>=8){go=false;stim.innerHTML=`<div class="lbl">Completo · ${corr}/8 aciertos</div>`;prog.textContent='';setScore('emo',sc(corr),corr+'/8');}else show();};
+ document.getElementById('emo-ok').onclick=()=>{if(go)aft(true);};document.getElementById('emo-no').onclick=()=>{if(go)aft(false);};show();
+ RESET.emo=()=>{i=0;corr=0;go=true;show();};})();
+renderStore();
+</script>
+</body>
+</html>
